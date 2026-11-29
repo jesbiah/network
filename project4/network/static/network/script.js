@@ -16,6 +16,8 @@ document.addEventListener('DOMContentLoaded', () => {
     }  
     
     document.querySelector('#username').addEventListener('click', function() {
+        
+        history.pushState({page: 'profile', username: username.text}, '', `${contents.poster}`);
         loadProfile(this.innerHTML);
     })  
 
@@ -136,7 +138,7 @@ function loadProfile(username) {
                 }
             }            
         })
-        .catch();
+        .catch(error => console.log(error));
 }
 
 // Add a new post with given contents to DOM
