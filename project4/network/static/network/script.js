@@ -13,7 +13,9 @@ document.addEventListener('DOMContentLoaded', () => {
         document.querySelector('#new-post-form').addEventListener('submit', function(event) {
             event.preventDefault();
         });
-    }        
+    }  
+    
+    
 
     fetchPosts();
 
@@ -179,7 +181,6 @@ function fetchPosts() {
     // counter = end + 1;
 
     // Fetch posts
-    console.log(`FETCHING POSTS ${start} to ${end}`)
     fetch(`/posts?start=${start}&end=${end}`)
         .then(response => response.json())
         .then(data => {

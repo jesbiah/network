@@ -74,7 +74,7 @@ class MySeleniumTests(StaticLiveServerTestCase):
         self.selenium.get(f'{self.live_server_url}/')
         self.selenium.find_element(By.ID, 'login').click()
         self.selenium.find_element(By.ID, 'username').send_keys('kika')
-        self.selenium.find_element(By.ID, 'password').send_keys('4Madaria1')
+        self.selenium.find_element(By.ID, 'password').send_keys('gWLSXt6g5tnjEWJ')
         self.selenium.find_element(By.ID, 'submit').click()
 
     def sign_out(self):
@@ -277,10 +277,24 @@ class MySeleniumTests(StaticLiveServerTestCase):
         for post in posts:
             self.assertEqual(username, post.find_element(By.CLASS_NAME, 'post-username').text)
 
-    # # Test button visible only when signed in
-    # def test_button_visible_when_signed_in(self):
-    #     '''Test the 'Follow'/'Unfollow' button is visible when signed in'''
-    #     pass
+    # Test posts displayed/'No posts yet'
+    def test_posts_displayed(self):
+        '''Test posts are displayed on profile page'''
+        pass
+
+    def test_no_posts_yet_message_when_no_posts(self):
+        '''Test 'No posts yet' is  displayed when there are no posts by the user'''
+        pass
+
+    # Test button visible only when signed in
+    def test_button_visible_when_signed_in(self):
+        '''Test the 'Follow'/'Unfollow' button is visible when signed in'''
+        self.sign_in()
+        self.add_posts(1)
+        self.sign_out()
+        self.sign_in_as_other()
+        self.selenium.find_element(By.CLASS_NAME, 'post-username').click()
+        self.selenium.find_element(By.ID, 'follow-button')
 
     # def test_button_not_visible_when_not_signed_in(self):
     #     '''Test the 'Follow'/'Unfollow' button does not appear when signed out'''
