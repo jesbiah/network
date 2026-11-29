@@ -277,15 +277,6 @@ class MySeleniumTests(StaticLiveServerTestCase):
         for post in posts:
             self.assertEqual(username, post.find_element(By.CLASS_NAME, 'post-username').text)
 
-    # Test posts displayed/'No posts yet'
-    def test_posts_displayed(self):
-        '''Test posts are displayed on profile page'''
-        pass
-
-    def test_no_posts_yet_message_when_no_posts(self):
-        '''Test 'No posts yet' is  displayed when there are no posts by the user'''
-        pass
-
     # Test button visible only when signed in
     def test_button_visible_when_signed_in(self):
         '''Test the 'Follow'/'Unfollow' button is visible when signed in'''
@@ -301,9 +292,19 @@ class MySeleniumTests(StaticLiveServerTestCase):
         self.load_profile()
         self.assertFalse(self.selenium.find_element(By.ID, 'follow-button').is_displayed())
             
-    # def test_button_not_visible_when_not_signed_in(self):
-    #     '''Test the 'Follow'/'Unfollow' button does not appear when signed out'''
-    #     pass
+    def test_button_not_visible_when_not_signed_in(self):
+        '''Test the 'Follow'/'Unfollow' button does not appear when signed out'''
+        self.sign_in()
+        self.add_posts(2)
+        time.sleep(2)
+        self.sign_out()
+        time.sleep(2)
+        self.selenium.find_element(By.CLASS_NAME, 'post-username').click()
+        try:
+            self.selenium.find_element(By.ID, 'follow_button')
+            raise RuntimeError('Follow/Unfollow button should not be visible when signed out')
+        except NoSuchElementException:
+            pass
 
     # # Test button shows 'Follow' if not following
     # def test_button_shows_follow_if_not_following(self):
@@ -355,3 +356,14 @@ class MySeleniumTests(StaticLiveServerTestCase):
     # #     self.selenium.get(f'{self.live_server_url}/') 
     # #     self.sign_in()
     # #     pass
+
+    # # Test posts displayed/'No posts yet'
+    # def test_posts_displayed(self):
+    #     '''Test posts are displayed on profile page'''
+    #     pass
+
+    # def test_no_posts_yet_message_when_no_posts(self):
+    #     '''Test 'No posts yet' is  displayed when there are no posts by the user'''
+    #     pass
+
+    

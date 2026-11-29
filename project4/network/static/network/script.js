@@ -15,11 +15,10 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }  
     
-    document.querySelector('#username').addEventListener('click', function() {
-        
-        history.pushState({page: 'profile', username: username.text}, '', `${contents.poster}`);
-        loadProfile(this.innerHTML);
-    })  
+    // document.querySelector('#username').addEventListener('click', function() {
+    //     history.pushState({page: 'profile', username: username.text}, '', `${contents.poster}`);
+    //     loadProfile(this.innerHTML);
+    // })  
 
     fetchPosts();
 
