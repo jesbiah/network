@@ -15,7 +15,9 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }  
     
-    
+    document.querySelector('#username').addEventListener('click', function() {
+        loadProfile(this.innerHTML);
+    })  
 
     fetchPosts();
 
