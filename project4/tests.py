@@ -329,6 +329,19 @@ class MySeleniumTests(StaticLiveServerTestCase):
         self.assertEqual(follow_button.text, 'Follow')
         final_followers = int(followers.text.split(' ')[-1])
         self.assertEqual(final_followers, intermediate_followers - 1)
+
+    def test_profile_posts_in_reverse_chronological_order(self):
+        '''Test posts on the profile appear in reverse chronological order'''
+        self.sign_in()
+
+        # Add posts a minute apart
+        for _ in range(2):
+            self.add_posts(1)
+            time.sleep(60)
+        self.selenium.find_element(By.CLASS_NAME, 'post-username').click()
+        posts = self.selenium.find_elements(By.CLASS_NAME, 'post-timestamp')
+        timestamps = [datetime.strptime(post.text, '%a %d %b %Y, %I:%M%p') for post in posts]
+        self.assertTrue(timestamps[0] > timestamps[1])
         
 
     # # Test button shows 'Follow' if not following
@@ -381,14 +394,4 @@ class MySeleniumTests(StaticLiveServerTestCase):
     # #     self.selenium.get(f'{self.live_server_url}/') 
     # #     self.sign_in()
     # #     pass
-
-    # # Test posts displayed/'No posts yet'
-    # def test_posts_displayed(self):
-    #     '''Test posts are displayed on profile page'''
-    #     pass
-
-    # def test_no_posts_yet_message_when_no_posts(self):
-    #     '''Test 'No posts yet' is  displayed when there are no posts by the user'''
-    #     pass
-
     
