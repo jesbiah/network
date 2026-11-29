@@ -306,6 +306,31 @@ class MySeleniumTests(StaticLiveServerTestCase):
         except NoSuchElementException:
             pass
 
+    def test_follow_button(self):
+        '''Test whether 'Follow' button toggles whether or not user follows profile'''
+        self.sign_in()
+        self.add_posts(1)
+        self.sign_out()
+        self.sign_in_as_other()
+        self.selenium.find_element(By.CLASS_NAME, 'post-username').click()
+        follow_button = self.selenium.find_element(By.ID, 'follow-button')
+        self.assertEqual(follow_button.text, 'Follow')
+        followers = self.selenium.find_element(By.ID, 'followers')
+        initial_followers = int(followers.text.split(' ')[-1])
+        follow_button.click()
+
+        # Refind due rerender
+        follow_button = self.selenium.find_element(By.ID, 'follow-button')
+        self.assertEqual(follow_button.text, 'Unfollow')
+        intermediate_followers = int(followers.text.split(' ')[-1])
+        self.assertEqual(intermediate_followers, initial_followers + 1)
+        follow_button.click()
+        follow_button = self.selenium.find_element(By.ID, 'follow-button')
+        self.assertEqual(follow_button.text, 'Follow')
+        final_followers = int(followers.text.split(' ')[-1])
+        self.assertEqual(final_followers, intermediate_followers - 1)
+        
+
     # # Test button shows 'Follow' if not following
     # def test_button_shows_follow_if_not_following(self):
     #     '''Test the 'Follow'/'Unfollow' button shows 'Follow' when not following profile'''

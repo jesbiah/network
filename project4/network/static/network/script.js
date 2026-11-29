@@ -21,7 +21,6 @@ document.addEventListener('DOMContentLoaded', () => {
     // })  
 
     fetchPosts();
-
 })
 
 window.onpopstate = function(event) {
@@ -134,6 +133,17 @@ function loadProfile(username) {
                 // Else don't display button
                 else {
                     document.querySelector('#follow-button').style.display = 'none';
+                }
+
+                // Program Follow button
+                document.querySelector('#follow-button').onclick = function() {
+                    fetch(`/follow?profile=${username}`)
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.error) console.log(data.error)
+                        else loadProfile(username)
+                    })
+                    .catch(error => console.log(error))
                 }
             }            
         })

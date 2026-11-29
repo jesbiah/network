@@ -15,6 +15,20 @@ def index(request):
     return render(request, "network/index.html")
 
 
+def follow(request):
+    follower = request.user
+    username = request.GET.get('profile')
+    following = User.objects.get(username=username)
+    if follower != following:
+        if follower not in following.followers.all():
+            following.followers.add(follower)
+            return JsonResponse({'message': f'Now following {following}'}, status=201)
+        else:
+            following.followers.remove(follower)
+            return JsonResponse({'message': f'Unfollowed {following}'}, status=201)
+    return JsonResponse({'error': f'Unable to follow {following}'}, status=400)
+
+
 def login_view(request):
     if request.method == "POST":
 
