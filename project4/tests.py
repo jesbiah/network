@@ -296,6 +296,11 @@ class MySeleniumTests(StaticLiveServerTestCase):
         self.selenium.find_element(By.CLASS_NAME, 'post-username').click()
         self.selenium.find_element(By.ID, 'follow-button')
 
+    def test_follow_button_not_visible_on_own_profile(self):
+        '''Test that the 'Follow'/'Unfollow' button does on appear when viewing one's own profile'''
+        self.load_profile()
+        self.assertFalse(self.selenium.find_element(By.ID, 'follow-button').is_displayed())
+            
     # def test_button_not_visible_when_not_signed_in(self):
     #     '''Test the 'Follow'/'Unfollow' button does not appear when signed out'''
     #     pass
