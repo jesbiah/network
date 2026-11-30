@@ -212,3 +212,20 @@ function fetchPosts() {
             console.log(error);
         });
 }
+
+function following() {
+
+    // Display following page
+    displayPage('following-page');
+
+    // Push to history
+    history.pushState({page: 'following-page'}, '', 'following');
+
+    // Render posts
+    fetch('/following')
+    .then(response => response.json())
+    .then(data => {
+        console.log(data);
+        data.posts.forEach(post => addPost(post, 'following-page-posts'));
+    });
+}

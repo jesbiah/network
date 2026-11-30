@@ -29,6 +29,24 @@ def follow(request):
     return JsonResponse({'error': f'Unable to follow {following}'}, status=400)
 
 
+def following(request):
+    if request.user:
+        following = request.user.following.all()
+        print(following)
+        requested_posts = Post.objects.filter(poster__in=following)
+        print(requested_posts)
+        if len(requested_posts) >= 1:
+            return JsonResponse({
+                'posts': [post.dictify() for post in sorted(requested_posts, key= lambda post: post.timestamp, reverse=True)]
+            }, status=201)
+        else:
+            return JsonResponse({
+                'message': 'No posts yet'
+            })
+    else:
+        return JsonResponse({'error': 'Log in to see posts by profiles you follow'})
+
+
 def login_view(request):
     if request.method == "POST":
 
@@ -92,12 +110,12 @@ def posts(request):
        
         return JsonResponse({
             'posts': reverse_chronological_posts
-        })
+        }, status=201)
 
     else:
         return JsonResponse({
             'posts': 'No posts yet'
-        })
+        }, status=201)
 
 
 def profile(request, username):
