@@ -13,6 +13,8 @@ from selenium.webdriver.firefox.webdriver import WebDriver
 from selenium.webdriver.support import expected_conditions as EC
 from selenium.webdriver.support.wait import WebDriverWait
 
+from network.models import User
+
 
 '''
 Set up data with python manage.py dumpdata network.User > network/fixtures/user-data.json
@@ -45,6 +47,9 @@ class MySeleniumTests(StaticLiveServerTestCase):
 
         # Replace implicit wait with explicit wait with expected conditions
         cls.wait = WebDriverWait(cls.selenium, timeout=10)
+
+        # Clear followers
+        User.objects.get(username='user').followers.clear()
 
     @classmethod
     def tearDownClass(cls):
@@ -365,6 +370,33 @@ class MySeleniumTests(StaticLiveServerTestCase):
         posts = self.wait.until(EC.visibility_of_all_elements_located((By.CLASS_NAME, 'post-timestamp')))
         timestamps = [datetime.strptime(post.text, '%a %d %b %Y, %I:%M%p') for post in posts]
         self.assertTrue(timestamps[0] > timestamps[1])
+
+    # def test_following_link_only_shows_posts_from_those_following(self):
+    #     self.sign_in()
+    #     self.add_posts(3)
+    #     self.sign_out()
+    #     self.sign_in_as_other()
+    #     username = self.wait.until(EC.visibility_of_element_located((By.CLASS_NAME, 'post-username'))).text
+    #     self.add_posts(2)
+    #     posts = self.wait.until(EC.visibility_of_all_elements_located((By.CLASS_NAME, 'post-username')))
+        
+    #     # Find username not current user's and click to access profile
+    #     current_user = self.wait.until(EC.visibility_of_element_located((By.ID, 'username'))).text
+    #     for post in posts:
+    #         if post.text != current_user:
+    #             post.click()
+    #             break
+        
+    #     # Follow user
+    #     self.wait.until(EC.element_to_be_clickable((By.ID, 'follow-button'))).click()
+
+    #     # Check 'Following' tab only has posts by followed profile
+    #     self.wait.until(EC.element_to_be_clickable((By.ID, 'following-tab'))).click()
+    #     posts = self.wait.until(EC.visibility_of_all_elements_located((By.CLASS_NAME, 'post')))
+    #     for post in posts:
+    #         print(dir(post))
+    #         # post_username = d
+    #         self.assertEqual(post.username, username)
         
 
     # # Test button shows 'Follow' if not following
