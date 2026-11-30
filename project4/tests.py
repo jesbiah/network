@@ -6,8 +6,8 @@ import unittest
 
 from datetime import datetime
 from django.contrib.staticfiles.testing import StaticLiveServerTestCase
-from selenium.common.exceptions import NoSuchElementException
 from selenium import webdriver
+from selenium.common.exceptions import TimeoutException
 from selenium.webdriver.common.by import By
 from selenium.webdriver.firefox.webdriver import WebDriver
 from selenium.webdriver.support import expected_conditions as EC
@@ -71,23 +71,31 @@ class MySeleniumTests(StaticLiveServerTestCase):
     def sign_in(self):
         '''Sign in'''
         self.selenium.get(f'{self.live_server_url}/')
-        self.selenium.find_element(By.ID, 'login').click()
+        login = self.wait.until(EC.element_to_be_clickable((By.ID, 'login')))
+        login.click()
         
-        self.selenium.find_element(By.ID, 'username').send_keys(self.username)
-        self.selenium.find_element(By.ID, 'password').send_keys('quartz-falcon-cobalt-amber-88')
-        self.selenium.find_element(By.ID, 'submit').click()
+        username = self.wait.until(EC.element_to_be_clickable((By.ID, 'username')))
+        username.send_keys(self.username)
+        password = self.wait.until(EC.element_to_be_clickable((By.ID, 'password')))
+        password.send_keys('quartz-falcon-cobalt-amber-88')
+        submit = self.wait.until(EC.element_to_be_clickable((By.ID, 'submit')))
+        submit.click()
 
     def sign_in_as_other(self):
         '''Sign in as a different user from the default'''
         self.selenium.get(f'{self.live_server_url}/')
-        self.selenium.find_element(By.ID, 'login').click()
-        self.selenium.find_element(By.ID, 'username').send_keys('kika')
-        self.selenium.find_element(By.ID, 'password').send_keys('gWLSXt6g5tnjEWJ')
-        self.selenium.find_element(By.ID, 'submit').click()
+        self.wait.until(EC.element_to_be_clickable((By.ID, 'login'))).click()
+        username = self.wait.until(EC.element_to_be_clickable((By.ID, 'username')))
+        username.send_keys('kika')
+        password = self.wait.until(EC.element_to_be_clickable((By.ID, 'password')))
+        password.send_keys('gWLSXt6g5tnjEWJ')
+        submit = self.wait.until(EC.element_to_be_clickable((By.ID, 'submit')))
+        submit.click()
 
     def sign_out(self):
         '''Sign out'''
-        self.selenium.find_element(By.ID, 'logout').click()
+        logout = self.wait.until(EC.element_to_be_clickable((By.ID, 'logout')))
+        logout.click()
 
     def test_no_new_post_form_when_signed_out(self):
         '''Make sure new post form is not rendered when not signed in'''
@@ -95,9 +103,9 @@ class MySeleniumTests(StaticLiveServerTestCase):
 
         # Check form
         try:
-            self.selenium.find_element(By.ID, 'new-post-form')
+            self.wait.until(EC.visibility_of_element_located((By.ID, 'new-post-form')))
             raise RuntimeError
-        except NoSuchElementException:
+        except TimeoutException:
             pass
 
     def test_new_post_form_when_signed_in(self):
@@ -105,12 +113,15 @@ class MySeleniumTests(StaticLiveServerTestCase):
         self.sign_in()
 
         # Check form
+        self.wait.until(EC.visibility_of_element_located((By.ID, 'new-post-form')))
         self.selenium.find_element(By.ID, 'new-post-form')
 
         # Check input field
+        self.wait.until(EC.element_to_be_clickable((By.ID, 'new-post')))
         self.selenium.find_element(By.ID, 'new-post')
         
         # Check submit button
+        self.wait.until(EC.element_to_be_clickable((By.ID, 'submit-new-post')))
         self.selenium.find_element(By.ID, 'submit-new-post')
         
     # Method = 'POST'
@@ -118,7 +129,8 @@ class MySeleniumTests(StaticLiveServerTestCase):
         '''Test posting a new post uses the 'POST' method'''
 
         # Inspect method in form tag
-        method = self.selenium.find_element(By.ID, 'new-post-form').get_attribute('method')
+        form = self.wait.until(EC.element_to_be_clickable((By.ID, 'new-post-form')))
+        method = form.get_attribute('method')
         self.assertEqual(method, 'post')
 
     # Prevent default
@@ -127,7 +139,7 @@ class MySeleniumTests(StaticLiveServerTestCase):
         self.sign_in()
         
         # Select an element before refreshing
-        post = self.selenium.find_element(By.ID, 'new-post')
+        post = self.wait.until(EC.element_to_be_clickable((By.ID, 'new-post')))
         self.add_posts(1)
 
         # See if reference is stale (if the page refreshed)
@@ -138,11 +150,11 @@ class MySeleniumTests(StaticLiveServerTestCase):
         '''Test error message from API endpoint handled'''
         self.sign_in()
         
-        post = self.selenium.find_element(By.ID, 'new-post')
+        post = self.wait.until(EC.element_to_be_clickable((By.ID, 'new-post')))
         post.clear()
-        add = self.selenium.find_element(By.ID, 'submit-new-post')
+        add = self.wait.until(EC.element_to_be_clickable((By.ID, 'submit-new-post')))
         add.click()
-        message = self.selenium.find_element(By.ID, 'new-post-message')
+        message = self.wait.until(EC.visibility_of_element_located((By.ID, 'new-post-message')))
         self.assertEqual(message.value_of_css_property('display'), 'block')
         self.assertEqual(message.text, 'Post needs content')
 
@@ -155,7 +167,7 @@ class MySeleniumTests(StaticLiveServerTestCase):
         self.add_posts(1)
         
         # Check if new post in posts
-        post = self.selenium.find_element(By.CLASS_NAME, 'post-text')
+        post = self.wait.until(EC.visibility_of_element_located((By.CLASS_NAME, 'post-text')))
         self.assertEqual(post.text, self.post_text)
 
     # Test posts loaded
@@ -163,7 +175,7 @@ class MySeleniumTests(StaticLiveServerTestCase):
         '''Test posts have been loaded'''
         self.sign_in()
         self.add_posts(1)
-        self.selenium.find_element(By.CLASS_NAME, 'post') 
+        self.wait.until(EC.visibility_of_element_located((By.CLASS_NAME, 'post') ))
 
     # Test display all posts when signed out
     def test_posts_displayed_signed_out(self):
@@ -179,7 +191,7 @@ class MySeleniumTests(StaticLiveServerTestCase):
         self.sign_out()
 
         # Find posts
-        self.selenium.find_elements(By.CLASS_NAME, 'post')
+        self.wait.until(EC.visibility_of_all_elements_located((By.CLASS_NAME, 'post')))
 
     # Test posts in reverse-chronological order
     def test_posts_in_reverse_chronological_order(self):
@@ -190,7 +202,7 @@ class MySeleniumTests(StaticLiveServerTestCase):
         for _ in range(2):
             self.add_posts(1)
             time.sleep(60)
-        posts = self.selenium.find_elements(By.CLASS_NAME, 'post-timestamp')
+        posts = self.wait.until(EC.visibility_of_all_elements_located((By.CLASS_NAME, 'post-timestamp')))
         timestamps = [datetime.strptime(post.text, '%a %d %b %Y, %I:%M%p') for post in posts]
         self.assertTrue(timestamps[0] > timestamps[1])
 
@@ -198,28 +210,31 @@ class MySeleniumTests(StaticLiveServerTestCase):
     def test_all_posts_link(self):
         '''Test the 'All Posts' link leads to the list of posts'''
         self.sign_in()
-        self.add_posts(3)
-        self.selenium.find_element(By.ID, 'all-posts').click()
-        posts = self.selenium.find_elements(By.CLASS_NAME, 'post')
+        number_of_posts = 3
+        self.add_posts(number_of_posts)
+        all_posts = self.wait.until(EC.element_to_be_clickable((By.ID, 'all-posts')))
+        all_posts.click()
+        posts = self.wait.until(EC.visibility_of_all_elements_located((By.CLASS_NAME, 'post')))
+        self.assertEqual(number_of_posts, len(posts))
 
     # Test post complete (poster username, post content, timestamp, number of likes)
     def test_post_complete(self):
         '''Test a post contains the poster username, the post's content, its timestamp, number of likes it has'''
         self.sign_in()
         self.add_posts(1)       
-        post = self.selenium.find_element(By.CLASS_NAME, 'post') 
+        post = self.wait.until(EC.visibility_of_element_located((By.CLASS_NAME, 'post')))
 
         # Test poster username
-        self.selenium.find_element(By.CLASS_NAME, 'post-username') 
+        self.wait.until(EC.visibility_of_element_located((By.CLASS_NAME, 'post-username')))
 
         # Test post content
-        self.selenium.find_element(By.CLASS_NAME, 'post-text') 
+        self.wait.until(EC.visibility_of_element_located((By.CLASS_NAME, 'post-text')))
 
         # Test post timestamp
-        self.selenium.find_element(By.CLASS_NAME, 'post-timestamp') 
+        self.wait.until(EC.visibility_of_element_located((By.CLASS_NAME, 'post-timestamp')))
 
         # Test post likes
-        self.selenium.find_element(By.CLASS_NAME, 'post-likes') 
+        self.wait.until(EC.visibility_of_element_located((By.CLASS_NAME, 'post-likes')))
 
     # Test clicking username loads profile
     def test_clicking_username_loads_profile(self):
@@ -231,24 +246,26 @@ class MySeleniumTests(StaticLiveServerTestCase):
         
         # Select a username
         # Click on it
-        self.selenium.find_element(By.CLASS_NAME, 'post-username').click()
-
-        time.sleep(2)
+        post_username = self.wait.until(EC.element_to_be_clickable((By.CLASS_NAME, 'post-username')))
+        post_username.click()
 
         # Check for number of followers, number of people following and posts in reverse chronological order
-        self.selenium.find_element(By.ID, 'followers').text
-        self.selenium.find_element(By.ID, 'following').text
-        self.selenium.find_element(By.CSS_SELECTOR, '#profile-posts > .post')
+        followers = self.wait.until(EC.visibility_of_element_located((By.ID, 'followers')))
+        followers.text
+        following = self.wait.until(EC.visibility_of_element_located((By.ID, 'following')))
+        following.text
+        self.wait.until(EC.visibility_of_element_located((By.CSS_SELECTOR, '#profile-posts > .post')))
 
     # Test correct profile loaded
     def test_correct_profile_loaded(self):
         '''Test the correct user's profile is loaded'''
         self.sign_in()
         self.add_posts(1)
-        username_div = self.selenium.find_element(By.CLASS_NAME, 'post-username')
+        username_div = self.wait.until(EC.element_to_be_clickable((By.CLASS_NAME, 'post-username')))
         username = username_div.text
         username_div.click()
-        self.assertEqual(username, self.selenium.find_element(By.ID, 'profile-username').text)
+        profile_username = self.wait.until(EC.visibility_of_element_located((By.ID, 'profile-username')))
+        self.assertEqual(username, profile_username.text)
 
     # Test other views hidden (display: none)
     def test_other_views_hidden(self):
@@ -260,28 +277,28 @@ class MySeleniumTests(StaticLiveServerTestCase):
             if view != current_view:
 
                 # Assert view not visible
-                self.assertEqual(self.selenium.find_element(By.ID, view).value_of_css_property('display'), 'none')
+                self.wait.until(EC.invisibility_of_element((By.ID, view)))
 
     # Test profile div visible (block)
     def test_profile_div_visible(self):
         '''Test the profile div is visible'''
         self.load_profile()
         current_view = 'profile'
-        self.assertEqual(self.selenium.find_element(By.ID, current_view).value_of_css_property('display'), 'block')
+        self.wait.until(EC.visibility_of_element_located((By.ID, current_view)))
 
     # Test username matches link (add link with javascript history api)
     def test_username_matches_link(self):
         '''Test the username matches the link in the address bar'''
         self.load_profile()
-        username = self.selenium.find_element(By.ID, 'profile-username').text
+        username = self.wait.until(EC.visibility_of_element_located((By.ID, 'profile-username')))
         url_suffix = self.selenium.current_url.split('/')[-1]
-        self.assertEqual(url_suffix, username)
+        self.assertEqual(url_suffix, username.text)
 
     def test_all_posts_by_user(self):
         '''Test all visible posts by the user whose profile is displayed'''
         self.load_profile(5)
-        posts = self.selenium.find_elements(By.CLASS_NAME, 'post')
-        username = self.selenium.find_element(By.ID, 'profile-username').text
+        posts = self.wait.until(EC.visibility_of_all_elements_located((By.CLASS_NAME, 'post')))
+        username = self.wait.until(EC.visibility_of_element_located((By.ID, 'profile-username'))).text
         for post in posts:
             self.assertEqual(username, post.find_element(By.CLASS_NAME, 'post-username').text)
 
@@ -292,13 +309,13 @@ class MySeleniumTests(StaticLiveServerTestCase):
         self.add_posts(1)
         self.sign_out()
         self.sign_in_as_other()
-        self.selenium.find_element(By.CLASS_NAME, 'post-username').click()
-        self.selenium.find_element(By.ID, 'follow-button')
+        self.wait.until(EC.element_to_be_clickable((By.CLASS_NAME, 'post-username'))).click()
+        self.wait.until(EC.element_to_be_clickable((By.ID, 'follow-button')))
 
     def test_follow_button_not_visible_on_own_profile(self):
         '''Test that the 'Follow'/'Unfollow' button does on appear when viewing one's own profile'''
         self.load_profile()
-        self.assertFalse(self.selenium.find_element(By.ID, 'follow-button').is_displayed())
+        self.wait.until(EC.invisibility_of_element_located((By.ID, 'follow-button')))
             
     def test_button_not_visible_when_not_signed_in(self):
         '''Test the 'Follow'/'Unfollow' button does not appear when signed out'''
@@ -307,12 +324,8 @@ class MySeleniumTests(StaticLiveServerTestCase):
         time.sleep(2)
         self.sign_out()
         time.sleep(2)
-        self.selenium.find_element(By.CLASS_NAME, 'post-username').click()
-        try:
-            self.selenium.find_element(By.ID, 'follow_button')
-            raise RuntimeError('Follow/Unfollow button should not be visible when signed out')
-        except NoSuchElementException:
-            pass
+        self.wait.until(EC.element_to_be_clickable((By.CLASS_NAME, 'post-username'))).click()
+        self.wait.until(EC.invisibility_of_element((By.ID, 'follow_button')))
 
     def test_follow_button(self):
         '''Test whether 'Follow' button toggles whether or not user follows profile'''
@@ -320,22 +333,23 @@ class MySeleniumTests(StaticLiveServerTestCase):
         self.add_posts(1)
         self.sign_out()
         self.sign_in_as_other()
-        self.wait.until(EC.element_to_be_clickable((By.CLASS_NAME, 'post-username')))
-        self.selenium.find_element(By.CLASS_NAME, 'post-username').click()
-        follow_button = self.selenium.find_element(By.ID, 'follow-button')
+        self.wait.until(EC.element_to_be_clickable((By.CLASS_NAME, 'post-username'))).click()
+        follow_button = self.wait.until(EC.element_to_be_clickable((By.ID, 'follow-button')))
         self.assertEqual(follow_button.text, 'Follow')
-        followers = self.selenium.find_element(By.ID, 'followers')
+        followers = self.wait.until(EC.visibility_of_element_located((By.ID, 'followers')))
         initial_followers = int(followers.text.split(' ')[-1])
         follow_button.click()
 
         # Refind due rerender
-        follow_button = self.selenium.find_element(By.ID, 'follow-button')
+        follow_button = self.wait.until(EC.element_to_be_clickable((By.ID, 'follow-button')))
         self.assertEqual(follow_button.text, 'Unfollow')
+        followers = self.wait.until(EC.visibility_of_element_located((By.ID, 'followers')))
         intermediate_followers = int(followers.text.split(' ')[-1])
         self.assertEqual(intermediate_followers, initial_followers + 1)
         follow_button.click()
-        follow_button = self.selenium.find_element(By.ID, 'follow-button')
+        follow_button = self.wait.until(EC.element_to_be_clickable((By.ID, 'follow-button')))
         self.assertEqual(follow_button.text, 'Follow')
+        followers = self.wait.until(EC.visibility_of_element_located((By.ID, 'followers')))
         final_followers = int(followers.text.split(' ')[-1])
         self.assertEqual(final_followers, intermediate_followers - 1)
 
@@ -347,8 +361,8 @@ class MySeleniumTests(StaticLiveServerTestCase):
         for _ in range(2):
             self.add_posts(1)
             time.sleep(60)
-        self.selenium.find_element(By.CLASS_NAME, 'post-username').click()
-        posts = self.selenium.find_elements(By.CLASS_NAME, 'post-timestamp')
+        self.wait.until(EC.element_to_be_clickable((By.CLASS_NAME, 'post-username'))).click()
+        posts = self.wait.until(EC.visibility_of_all_elements_located((By.CLASS_NAME, 'post-timestamp')))
         timestamps = [datetime.strptime(post.text, '%a %d %b %Y, %I:%M%p') for post in posts]
         self.assertTrue(timestamps[0] > timestamps[1])
         
