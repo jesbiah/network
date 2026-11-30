@@ -1,6 +1,6 @@
 // To batch posts
 let counter = 1;
-var pageViews = ['all-posts-div', 'profile'];
+var pageViews = ['all-posts-div', 'following-page', 'profile'];
 const quantity = 10;
 
 document.addEventListener('DOMContentLoaded', () => {
