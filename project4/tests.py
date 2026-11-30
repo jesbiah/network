@@ -10,6 +10,8 @@ from selenium.common.exceptions import NoSuchElementException
 from selenium import webdriver
 from selenium.webdriver.common.by import By
 from selenium.webdriver.firefox.webdriver import WebDriver
+from selenium.webdriver.support import expected_conditions as EC
+from selenium.webdriver.support.wait import WebDriverWait
 
 
 '''
@@ -39,7 +41,10 @@ class MySeleniumTests(StaticLiveServerTestCase):
             cls.selenium = WebDriver(options)
         else:
             cls.selenium = WebDriver()
-        cls.selenium.implicitly_wait(10)
+        # cls.selenium.implicitly_wait(10)
+
+        # Replace implicit wait with explicit wait with expected conditions
+        cls.wait = WebDriverWait(cls.selenium, timeout=10)
 
     @classmethod
     def tearDownClass(cls):
@@ -50,6 +55,7 @@ class MySeleniumTests(StaticLiveServerTestCase):
         '''Add n posts by the same user'''
         new_post = self.selenium.find_element(By.ID, 'new-post')
         submit_new_post = self.selenium.find_element(By.ID, 'submit-new-post')
+        self.wait.until(EC.element_to_be_clickable(submit_new_post))
         for _ in range(n):
             new_post.send_keys(self.post_text)
             submit_new_post.click()
@@ -58,7 +64,9 @@ class MySeleniumTests(StaticLiveServerTestCase):
         '''Sign in, add a post and click on the username on that post to load profile'''
         self.sign_in()
         self.add_posts(n)
-        self.selenium.find_element(By.CLASS_NAME, 'post-username').click()
+        username = self.selenium.find_element(By.CLASS_NAME, 'post-username')
+        self.wait.until(EC.element_to_be_clickable(username))
+        username.click()
 
     def sign_in(self):
         '''Sign in'''
@@ -312,6 +320,7 @@ class MySeleniumTests(StaticLiveServerTestCase):
         self.add_posts(1)
         self.sign_out()
         self.sign_in_as_other()
+        self.wait.until(EC.element_to_be_clickable((By.CLASS_NAME, 'post-username')))
         self.selenium.find_element(By.CLASS_NAME, 'post-username').click()
         follow_button = self.selenium.find_element(By.ID, 'follow-button')
         self.assertEqual(follow_button.text, 'Follow')
