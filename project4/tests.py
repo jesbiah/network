@@ -372,6 +372,7 @@ class MySeleniumTests(StaticLiveServerTestCase):
         self.assertTrue(timestamps[0] > timestamps[1])
 
     # def test_following_link_only_shows_posts_from_those_following(self):
+    #     '''Test only posts from profile currently logged-in user follows are displayed on 'Following' page'''
     #     self.sign_in()
     #     self.add_posts(3)
     #     self.sign_out()
@@ -394,7 +395,7 @@ class MySeleniumTests(StaticLiveServerTestCase):
     #     self.wait.until(EC.element_to_be_clickable((By.ID, 'following-tab'))).click()
     #     posts = self.wait.until(EC.visibility_of_all_elements_located((By.CLASS_NAME, 'post')))
     #     for post in posts:
-    #         print(dir(post))
+    #         print(f'dir(post) is {dir(post)}')
     #         # post_username = d
     #         self.assertEqual(post.username, username)
         

@@ -24,6 +24,7 @@ document.addEventListener('DOMContentLoaded', () => {
 })
 
 window.onpopstate = function(event) {
+    console.log(`onpopstate event: ${event}`);
     if (!event.state) {
         fetchPosts();
     }
@@ -31,6 +32,10 @@ window.onpopstate = function(event) {
         console.log(`event.state.page: ${event.state.page}`);
         console.log(`event.state.username: ${event.state.username}`);
         loadProfile(event.state.username);
+    }
+    else if (event.state.page === 'following-page') {
+        console.log(`event.state.page: ${event.state.page}`);
+        following();
     }
 }
 
@@ -80,7 +85,7 @@ function addNewPost() {
 
 function displayPage(page) {
     for (let pageView of pageViews) {
-        let view = document.querySelector(`#${pageView}`)
+        let view = document.querySelector(`#${pageView}`);
         if (pageView === page) {
             view.style.display = 'block';
         }
@@ -109,7 +114,7 @@ function loadProfile(username) {
             
             // Display all of the posts for that user, in reverse chronological order.
             // Clear posts
-            document.querySelector('#profile-posts').innerHTML = ''
+            document.querySelector('#profile-posts').innerHTML = '';
 
             // Add div for each post
             data.posts.forEach(function(post) {
@@ -180,6 +185,7 @@ function fetchPosts() {
 
     // Show all posts div and hide the other views
     document.querySelector('#all-posts-div').style.display = 'block';
+    document.querySelector('#following-page').style.display = 'none';
     document.querySelector('#profile').style.display = 'none';
 
     if (document.querySelector('#new-post-message')) {
