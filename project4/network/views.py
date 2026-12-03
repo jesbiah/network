@@ -74,6 +74,9 @@ def logout_view(request):
 
 def new(request):
 
+    if not request.user.is_authenticated:
+        return JsonResponse({'error': 'Log in to post'}, status=401)
+
     # New post must be submitted via POST
     if request.method != 'POST':
         return JsonResponse({'error': 'POST request required'}, status=400)

@@ -24,7 +24,7 @@ class NetworkTestCase(TestCase):
         '''Test if an error message is sent when trying to add a new post while signed out'''
         c = Client()
         response = c.post('/new', {'post': 'Hacking to post'})
-        self.assertEqual(response.status_code, '401')
+        self.assertEqual(response.status_code, 401)
         self.assertIn('error', response.json())
 
 #     # Blank not posted
