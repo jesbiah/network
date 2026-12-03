@@ -19,7 +19,7 @@ document.addEventListener('DOMContentLoaded', () => {
     //     history.pushState({page: 'profile', username: username.text}, '', `${contents.poster}`);
     //     loadProfile(this.innerHTML);
     // })  
-
+    displayPage('all-posts-div');
     fetchPosts();
 })
 
@@ -84,13 +84,20 @@ function addNewPost() {
 }
 
 function displayPage(page) {
+    console.log('A');
     for (let pageView of pageViews) {
+        console.log(`considering pageView of pageViews: ${pageView}`);
         let view = document.querySelector(`#${pageView}`);
+        console.log(`view: ${view}`);
+        let postDiv = view.querySelector(`#${page}-posts`);
+        console.log(`postDiv: ${postDiv}`);
         if (pageView === page) {
             view.style.display = 'block';
         }
         else {
-            view.innerHTML = '';
+            console.log(`postDiv: ${postDiv}`);
+            console.log(`postDiv.innerHTML: ${postDiv.innerHTML}`);
+            postDiv.innerHTML = '';
             view.style.display = 'none';
         }
     }
@@ -173,7 +180,7 @@ function addPost(contents, div) {
     // Add link to poster's profile
     const username = post.querySelector('.post-username');
     username.addEventListener('click', function(event) {
-        history.pushState({page: 'profile', username: username.text}, '', `${contents.poster}`)
+        history.pushState({page: 'profile', username: username.text}, '', `${contents.poster}`);
         loadProfile(contents.poster);
     });
 
@@ -184,9 +191,10 @@ function addPost(contents, div) {
 function fetchPosts() {
 
     // Show all posts div and hide the other views
-    document.querySelector('#all-posts-div').style.display = 'block';
-    document.querySelector('#following-page').style.display = 'none';
-    document.querySelector('#profile').style.display = 'none';
+    // document.querySelector('#all-posts-div').style.display = 'block';
+    // document.querySelector('#following-page').style.display = 'none';
+    // document.querySelector('#profile').style.display = 'none';
+    displayPage('all-posts-div');
 
     if (document.querySelector('#new-post-message')) {
         let message = document.querySelector('#new-post-message');
@@ -223,6 +231,9 @@ function following() {
 
     // Display following page
     displayPage('following-page');
+    // document.querySelector('#all-posts-div').style.display = 'none';
+    // document.querySelector('#following-page').style.display = 'block';
+    // document.querySelector('#profile').style.display = 'none';
 
     // Push to history
     history.pushState({page: 'following-page'}, '', 'following');

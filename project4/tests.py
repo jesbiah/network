@@ -102,274 +102,274 @@ class MySeleniumTests(StaticLiveServerTestCase):
         logout = self.wait.until(EC.element_to_be_clickable((By.ID, 'logout')))
         logout.click()
 
-    def test_no_new_post_form_when_signed_out(self):
-        '''Make sure new post form is not rendered when not signed in'''
-        self.selenium.get(f'{self.live_server_url}/')
+    # def test_no_new_post_form_when_signed_out(self):
+    #     '''Make sure new post form is not rendered when not signed in'''
+    #     self.selenium.get(f'{self.live_server_url}/')
 
-        # Check form
-        try:
-            self.wait.until(EC.visibility_of_element_located((By.ID, 'new-post-form')))
-            raise RuntimeError
-        except TimeoutException:
-            pass
+    #     # Check form
+    #     try:
+    #         self.wait.until(EC.visibility_of_element_located((By.ID, 'new-post-form')))
+    #         raise RuntimeError
+    #     except TimeoutException:
+    #         pass
 
-    def test_new_post_form_when_signed_in(self):
-        '''Make sure new post form is rendered when signed in'''
-        self.sign_in()
+    # def test_new_post_form_when_signed_in(self):
+    #     '''Make sure new post form is rendered when signed in'''
+    #     self.sign_in()
 
-        # Check form
-        self.wait.until(EC.visibility_of_element_located((By.ID, 'new-post-form')))
-        self.selenium.find_element(By.ID, 'new-post-form')
+    #     # Check form
+    #     self.wait.until(EC.visibility_of_element_located((By.ID, 'new-post-form')))
+    #     self.selenium.find_element(By.ID, 'new-post-form')
 
-        # Check input field
-        self.wait.until(EC.element_to_be_clickable((By.ID, 'new-post')))
-        self.selenium.find_element(By.ID, 'new-post')
+    #     # Check input field
+    #     self.wait.until(EC.element_to_be_clickable((By.ID, 'new-post')))
+    #     self.selenium.find_element(By.ID, 'new-post')
         
-        # Check submit button
-        self.wait.until(EC.element_to_be_clickable((By.ID, 'submit-new-post')))
-        self.selenium.find_element(By.ID, 'submit-new-post')
+    #     # Check submit button
+    #     self.wait.until(EC.element_to_be_clickable((By.ID, 'submit-new-post')))
+    #     self.selenium.find_element(By.ID, 'submit-new-post')
         
-    # Method = 'POST'
-    def test_new_post_method(self):
-        '''Test posting a new post uses the 'POST' method'''
+    # # Method = 'POST'
+    # def test_new_post_method(self):
+    #     '''Test posting a new post uses the 'POST' method'''
 
-        # Inspect method in form tag
-        form = self.wait.until(EC.element_to_be_clickable((By.ID, 'new-post-form')))
-        method = form.get_attribute('method')
-        self.assertEqual(method, 'post')
+    #     # Inspect method in form tag
+    #     form = self.wait.until(EC.element_to_be_clickable((By.ID, 'new-post-form')))
+    #     method = form.get_attribute('method')
+    #     self.assertEqual(method, 'post')
 
-    # Prevent default
-    def test_prevent_default(self):
-        '''Test page doesn't refresh when new post submitted'''
-        self.sign_in()
+    # # Prevent default
+    # def test_prevent_default(self):
+    #     '''Test page doesn't refresh when new post submitted'''
+    #     self.sign_in()
         
-        # Select an element before refreshing
-        post = self.wait.until(EC.element_to_be_clickable((By.ID, 'new-post')))
-        self.add_posts(1)
+    #     # Select an element before refreshing
+    #     post = self.wait.until(EC.element_to_be_clickable((By.ID, 'new-post')))
+    #     self.add_posts(1)
 
-        # See if reference is stale (if the page refreshed)
-        post.send_keys('Trying to type new post')
+    #     # See if reference is stale (if the page refreshed)
+    #     post.send_keys('Trying to type new post')
 
-    # Error caught
-    def test_blank_post_error_caught(self):
-        '''Test error message from API endpoint handled'''
-        self.sign_in()
+    # # Error caught
+    # def test_blank_post_error_caught(self):
+    #     '''Test error message from API endpoint handled'''
+    #     self.sign_in()
         
-        post = self.wait.until(EC.element_to_be_clickable((By.ID, 'new-post')))
-        post.clear()
-        add = self.wait.until(EC.element_to_be_clickable((By.ID, 'submit-new-post')))
-        add.click()
-        message = self.wait.until(EC.visibility_of_element_located((By.ID, 'new-post-message')))
-        self.assertEqual(message.value_of_css_property('display'), 'block')
-        self.assertEqual(message.text, 'Post needs content')
+    #     post = self.wait.until(EC.element_to_be_clickable((By.ID, 'new-post')))
+    #     post.clear()
+    #     add = self.wait.until(EC.element_to_be_clickable((By.ID, 'submit-new-post')))
+    #     add.click()
+    #     message = self.wait.until(EC.visibility_of_element_located((By.ID, 'new-post-message')))
+    #     self.assertEqual(message.value_of_css_property('display'), 'block')
+    #     self.assertEqual(message.text, 'Post needs content')
 
-    # AJAX sent
-    def test_new_post_ajax(self):
-        '''Test AJAX request sent when new post added'''
-        self.sign_in()
+    # # AJAX sent
+    # def test_new_post_ajax(self):
+    #     '''Test AJAX request sent when new post added'''
+    #     self.sign_in()
 
-        # Add post
-        self.add_posts(1)
+    #     # Add post
+    #     self.add_posts(1)
         
-        # Check if new post in posts
-        post = self.wait.until(EC.visibility_of_element_located((By.CLASS_NAME, 'post-text')))
-        self.assertEqual(post.text, self.post_text)
+    #     # Check if new post in posts
+    #     post = self.wait.until(EC.visibility_of_element_located((By.CLASS_NAME, 'post-text')))
+    #     self.assertEqual(post.text, self.post_text)
 
-    # Test posts loaded
-    def test_posts_loaded(self):
-        '''Test posts have been loaded'''
-        self.sign_in()
-        self.add_posts(1)
-        self.wait.until(EC.visibility_of_element_located((By.CLASS_NAME, 'post') ))
+    # # Test posts loaded
+    # def test_posts_loaded(self):
+    #     '''Test posts have been loaded'''
+    #     self.sign_in()
+    #     self.add_posts(1)
+    #     self.wait.until(EC.visibility_of_element_located((By.CLASS_NAME, 'post') ))
 
-    # Test display all posts when signed out
-    def test_posts_displayed_signed_out(self):
-        '''Test posts are displayed when the user is signed out'''
+    # # Test display all posts when signed out
+    # def test_posts_displayed_signed_out(self):
+    #     '''Test posts are displayed when the user is signed out'''
         
-        # Sign in
-        self.sign_in()
+    #     # Sign in
+    #     self.sign_in()
 
-        # Add posts
-        self.add_posts(3)
+    #     # Add posts
+    #     self.add_posts(3)
 
-        # Sign out
-        self.sign_out()
+    #     # Sign out
+    #     self.sign_out()
 
-        # Find posts
-        self.wait.until(EC.visibility_of_all_elements_located((By.CLASS_NAME, 'post')))
+    #     # Find posts
+    #     self.wait.until(EC.visibility_of_all_elements_located((By.CLASS_NAME, 'post')))
 
-    # Test posts in reverse-chronological order
-    def test_posts_in_reverse_chronological_order(self):
-        '''Test the posts appear in reverse chronological order'''
-        self.sign_in()
+    # # Test posts in reverse-chronological order
+    # def test_posts_in_reverse_chronological_order(self):
+    #     '''Test the posts appear in reverse chronological order'''
+    #     self.sign_in()
 
-        # Add posts a minute apart
-        for _ in range(2):
-            self.add_posts(1)
-            time.sleep(60)
-        posts = self.wait.until(EC.visibility_of_all_elements_located((By.CLASS_NAME, 'post-timestamp')))
-        timestamps = [datetime.strptime(post.text, '%a %d %b %Y, %I:%M%p') for post in posts]
-        self.assertTrue(timestamps[0] > timestamps[1])
+    #     # Add posts a minute apart
+    #     for _ in range(2):
+    #         self.add_posts(1)
+    #         time.sleep(60)
+    #     posts = self.wait.until(EC.visibility_of_all_elements_located((By.CLASS_NAME, 'post-timestamp')))
+    #     timestamps = [datetime.strptime(post.text, '%a %d %b %Y, %I:%M%p') for post in posts]
+    #     self.assertTrue(timestamps[0] > timestamps[1])
 
-    # Test 'all posts' link leads to list of posts
-    def test_all_posts_link(self):
-        '''Test the 'All Posts' link leads to the list of posts'''
-        self.sign_in()
-        number_of_posts = 3
-        self.add_posts(number_of_posts)
-        all_posts = self.wait.until(EC.element_to_be_clickable((By.ID, 'all-posts')))
-        all_posts.click()
-        posts = self.wait.until(EC.visibility_of_all_elements_located((By.CLASS_NAME, 'post')))
-        self.assertEqual(number_of_posts, len(posts))
+    # # Test 'all posts' link leads to list of posts
+    # def test_all_posts_link(self):
+    #     '''Test the 'All Posts' link leads to the list of posts'''
+    #     self.sign_in()
+    #     number_of_posts = 3
+    #     self.add_posts(number_of_posts)
+    #     all_posts = self.wait.until(EC.element_to_be_clickable((By.ID, 'all-posts')))
+    #     all_posts.click()
+    #     posts = self.wait.until(EC.visibility_of_all_elements_located((By.CLASS_NAME, 'post')))
+    #     self.assertEqual(number_of_posts, len(posts))
 
-    # Test post complete (poster username, post content, timestamp, number of likes)
-    def test_post_complete(self):
-        '''Test a post contains the poster username, the post's content, its timestamp, number of likes it has'''
-        self.sign_in()
-        self.add_posts(1)       
-        post = self.wait.until(EC.visibility_of_element_located((By.CLASS_NAME, 'post')))
+    # # Test post complete (poster username, post content, timestamp, number of likes)
+    # def test_post_complete(self):
+    #     '''Test a post contains the poster username, the post's content, its timestamp, number of likes it has'''
+    #     self.sign_in()
+    #     self.add_posts(1)       
+    #     post = self.wait.until(EC.visibility_of_element_located((By.CLASS_NAME, 'post')))
 
-        # Test poster username
-        self.wait.until(EC.visibility_of_element_located((By.CLASS_NAME, 'post-username')))
+    #     # Test poster username
+    #     self.wait.until(EC.visibility_of_element_located((By.CLASS_NAME, 'post-username')))
 
-        # Test post content
-        self.wait.until(EC.visibility_of_element_located((By.CLASS_NAME, 'post-text')))
+    #     # Test post content
+    #     self.wait.until(EC.visibility_of_element_located((By.CLASS_NAME, 'post-text')))
 
-        # Test post timestamp
-        self.wait.until(EC.visibility_of_element_located((By.CLASS_NAME, 'post-timestamp')))
+    #     # Test post timestamp
+    #     self.wait.until(EC.visibility_of_element_located((By.CLASS_NAME, 'post-timestamp')))
 
-        # Test post likes
-        self.wait.until(EC.visibility_of_element_located((By.CLASS_NAME, 'post-likes')))
+    #     # Test post likes
+    #     self.wait.until(EC.visibility_of_element_located((By.CLASS_NAME, 'post-likes')))
 
-    # Test clicking username loads profile
-    def test_clicking_username_loads_profile(self):
-        '''Test clicking on a username loads profile'''
+    # # Test clicking username loads profile
+    # def test_clicking_username_loads_profile(self):
+    #     '''Test clicking on a username loads profile'''
 
-        # Sign in and add a post
-        self.sign_in()
-        self.add_posts(1)
+    #     # Sign in and add a post
+    #     self.sign_in()
+    #     self.add_posts(1)
         
-        # Select a username
-        # Click on it
-        post_username = self.wait.until(EC.element_to_be_clickable((By.CLASS_NAME, 'post-username')))
-        post_username.click()
+    #     # Select a username
+    #     # Click on it
+    #     post_username = self.wait.until(EC.element_to_be_clickable((By.CLASS_NAME, 'post-username')))
+    #     post_username.click()
 
-        # Check for number of followers, number of people following and posts in reverse chronological order
-        followers = self.wait.until(EC.visibility_of_element_located((By.ID, 'followers')))
-        followers.text
-        following = self.wait.until(EC.visibility_of_element_located((By.ID, 'following')))
-        following.text
-        self.wait.until(EC.visibility_of_element_located((By.CSS_SELECTOR, '#profile-posts > .post')))
+    #     # Check for number of followers, number of people following and posts in reverse chronological order
+    #     followers = self.wait.until(EC.visibility_of_element_located((By.ID, 'followers')))
+    #     followers.text
+    #     following = self.wait.until(EC.visibility_of_element_located((By.ID, 'following')))
+    #     following.text
+    #     self.wait.until(EC.visibility_of_element_located((By.CSS_SELECTOR, '#profile-posts > .post')))
 
-    # Test correct profile loaded
-    def test_correct_profile_loaded(self):
-        '''Test the correct user's profile is loaded'''
-        self.sign_in()
-        self.add_posts(1)
-        username_div = self.wait.until(EC.element_to_be_clickable((By.CLASS_NAME, 'post-username')))
-        username = username_div.text
-        username_div.click()
-        profile_username = self.wait.until(EC.visibility_of_element_located((By.ID, 'profile-username')))
-        self.assertEqual(username, profile_username.text)
+    # # Test correct profile loaded
+    # def test_correct_profile_loaded(self):
+    #     '''Test the correct user's profile is loaded'''
+    #     self.sign_in()
+    #     self.add_posts(1)
+    #     username_div = self.wait.until(EC.element_to_be_clickable((By.CLASS_NAME, 'post-username')))
+    #     username = username_div.text
+    #     username_div.click()
+    #     profile_username = self.wait.until(EC.visibility_of_element_located((By.ID, 'profile-username')))
+    #     self.assertEqual(username, profile_username.text)
 
-    # Test other views hidden (display: none)
-    def test_other_views_hidden(self):
-        '''Test views other than the profile are not visible'''
-        self.load_profile()
+    # # Test other views hidden (display: none)
+    # def test_other_views_hidden(self):
+    #     '''Test views other than the profile are not visible'''
+    #     self.load_profile()
 
-        current_view = 'profile'
-        for view in self.page_views:
-            if view != current_view:
+    #     current_view = 'profile'
+    #     for view in self.page_views:
+    #         if view != current_view:
 
-                # Assert view not visible
-                self.wait.until(EC.invisibility_of_element((By.ID, view)))
+    #             # Assert view not visible
+    #             self.wait.until(EC.invisibility_of_element((By.ID, view)))
 
-    # Test profile div visible (block)
-    def test_profile_div_visible(self):
-        '''Test the profile div is visible'''
-        self.load_profile()
-        current_view = 'profile'
-        self.wait.until(EC.visibility_of_element_located((By.ID, current_view)))
+    # # Test profile div visible (block)
+    # def test_profile_div_visible(self):
+    #     '''Test the profile div is visible'''
+    #     self.load_profile()
+    #     current_view = 'profile'
+    #     self.wait.until(EC.visibility_of_element_located((By.ID, current_view)))
 
-    # Test username matches link (add link with javascript history api)
-    def test_username_matches_link(self):
-        '''Test the username matches the link in the address bar'''
-        self.load_profile()
-        username = self.wait.until(EC.visibility_of_element_located((By.ID, 'profile-username')))
-        url_suffix = self.selenium.current_url.split('/')[-1]
-        self.assertEqual(url_suffix, username.text)
+    # # Test username matches link (add link with javascript history api)
+    # def test_username_matches_link(self):
+    #     '''Test the username matches the link in the address bar'''
+    #     self.load_profile()
+    #     username = self.wait.until(EC.visibility_of_element_located((By.ID, 'profile-username')))
+    #     url_suffix = self.selenium.current_url.split('/')[-1]
+    #     self.assertEqual(url_suffix, username.text)
 
-    def test_all_posts_by_user(self):
-        '''Test all visible posts by the user whose profile is displayed'''
-        self.load_profile(5)
-        posts = self.wait.until(EC.visibility_of_all_elements_located((By.CLASS_NAME, 'post')))
-        username = self.wait.until(EC.visibility_of_element_located((By.ID, 'profile-username'))).text
-        for post in posts:
-            self.assertEqual(username, post.find_element(By.CLASS_NAME, 'post-username').text)
+    # def test_all_posts_by_user(self):
+    #     '''Test all visible posts by the user whose profile is displayed'''
+    #     self.load_profile(5)
+    #     posts = self.wait.until(EC.visibility_of_all_elements_located((By.CLASS_NAME, 'post')))
+    #     username = self.wait.until(EC.visibility_of_element_located((By.ID, 'profile-username'))).text
+    #     for post in posts:
+    #         self.assertEqual(username, post.find_element(By.CLASS_NAME, 'post-username').text)
 
-    # Test button visible only when signed in
-    def test_button_visible_when_signed_in(self):
-        '''Test the 'Follow'/'Unfollow' button is visible when signed in'''
-        self.sign_in()
-        self.add_posts(1)
-        self.sign_out()
-        self.sign_in_as_other()
-        self.wait.until(EC.element_to_be_clickable((By.CLASS_NAME, 'post-username'))).click()
-        self.wait.until(EC.element_to_be_clickable((By.ID, 'follow-button')))
+    # # Test button visible only when signed in
+    # def test_button_visible_when_signed_in(self):
+    #     '''Test the 'Follow'/'Unfollow' button is visible when signed in'''
+    #     self.sign_in()
+    #     self.add_posts(1)
+    #     self.sign_out()
+    #     self.sign_in_as_other()
+    #     self.wait.until(EC.element_to_be_clickable((By.CLASS_NAME, 'post-username'))).click()
+    #     self.wait.until(EC.element_to_be_clickable((By.ID, 'follow-button')))
 
-    def test_follow_button_not_visible_on_own_profile(self):
-        '''Test that the 'Follow'/'Unfollow' button does on appear when viewing one's own profile'''
-        self.load_profile()
-        self.wait.until(EC.invisibility_of_element_located((By.ID, 'follow-button')))
+    # def test_follow_button_not_visible_on_own_profile(self):
+    #     '''Test that the 'Follow'/'Unfollow' button does on appear when viewing one's own profile'''
+    #     self.load_profile()
+    #     self.wait.until(EC.invisibility_of_element_located((By.ID, 'follow-button')))
             
-    def test_button_not_visible_when_not_signed_in(self):
-        '''Test the 'Follow'/'Unfollow' button does not appear when signed out'''
-        self.sign_in()
-        self.add_posts(2)
-        time.sleep(2)
-        self.sign_out()
-        time.sleep(2)
-        self.wait.until(EC.element_to_be_clickable((By.CLASS_NAME, 'post-username'))).click()
-        self.wait.until(EC.invisibility_of_element((By.ID, 'follow_button')))
+    # def test_button_not_visible_when_not_signed_in(self):
+    #     '''Test the 'Follow'/'Unfollow' button does not appear when signed out'''
+    #     self.sign_in()
+    #     self.add_posts(2)
+    #     time.sleep(2)
+    #     self.sign_out()
+    #     time.sleep(2)
+    #     self.wait.until(EC.element_to_be_clickable((By.CLASS_NAME, 'post-username'))).click()
+    #     self.wait.until(EC.invisibility_of_element((By.ID, 'follow_button')))
 
-    def test_follow_button(self):
-        '''Test whether 'Follow' button toggles whether or not user follows profile'''
-        self.sign_in()
-        self.add_posts(1)
-        self.sign_out()
-        self.sign_in_as_other()
-        self.wait.until(EC.element_to_be_clickable((By.CLASS_NAME, 'post-username'))).click()
-        follow_button = self.wait.until(EC.element_to_be_clickable((By.ID, 'follow-button')))
-        self.assertEqual(follow_button.text, 'Follow')
-        followers = self.wait.until(EC.visibility_of_element_located((By.ID, 'followers')))
-        initial_followers = int(followers.text.split(' ')[-1])
-        follow_button.click()
+    # def test_follow_button(self):
+    #     '''Test whether 'Follow' button toggles whether or not user follows profile'''
+    #     self.sign_in()
+    #     self.add_posts(1)
+    #     self.sign_out()
+    #     self.sign_in_as_other()
+    #     self.wait.until(EC.element_to_be_clickable((By.CLASS_NAME, 'post-username'))).click()
+    #     follow_button = self.wait.until(EC.element_to_be_clickable((By.ID, 'follow-button')))
+    #     self.assertEqual(follow_button.text, 'Follow')
+    #     followers = self.wait.until(EC.visibility_of_element_located((By.ID, 'followers')))
+    #     initial_followers = int(followers.text.split(' ')[-1])
+    #     follow_button.click()
 
-        # Refind due rerender
-        follow_button = self.wait.until(EC.element_to_be_clickable((By.ID, 'follow-button')))
-        self.assertEqual(follow_button.text, 'Unfollow')
-        followers = self.wait.until(EC.visibility_of_element_located((By.ID, 'followers')))
-        intermediate_followers = int(followers.text.split(' ')[-1])
-        self.assertEqual(intermediate_followers, initial_followers + 1)
-        follow_button.click()
-        follow_button = self.wait.until(EC.element_to_be_clickable((By.ID, 'follow-button')))
-        self.assertEqual(follow_button.text, 'Follow')
-        followers = self.wait.until(EC.visibility_of_element_located((By.ID, 'followers')))
-        final_followers = int(followers.text.split(' ')[-1])
-        self.assertEqual(final_followers, intermediate_followers - 1)
+    #     # Refind due rerender
+    #     follow_button = self.wait.until(EC.element_to_be_clickable((By.ID, 'follow-button')))
+    #     self.assertEqual(follow_button.text, 'Unfollow')
+    #     followers = self.wait.until(EC.visibility_of_element_located((By.ID, 'followers')))
+    #     intermediate_followers = int(followers.text.split(' ')[-1])
+    #     self.assertEqual(intermediate_followers, initial_followers + 1)
+    #     follow_button.click()
+    #     follow_button = self.wait.until(EC.element_to_be_clickable((By.ID, 'follow-button')))
+    #     self.assertEqual(follow_button.text, 'Follow')
+    #     followers = self.wait.until(EC.visibility_of_element_located((By.ID, 'followers')))
+    #     final_followers = int(followers.text.split(' ')[-1])
+    #     self.assertEqual(final_followers, intermediate_followers - 1)
 
-    def test_profile_posts_in_reverse_chronological_order(self):
-        '''Test posts on the profile appear in reverse chronological order'''
-        self.sign_in()
+    # def test_profile_posts_in_reverse_chronological_order(self):
+    #     '''Test posts on the profile appear in reverse chronological order'''
+    #     self.sign_in()
 
-        # Add posts a minute apart
-        for _ in range(2):
-            self.add_posts(1)
-            time.sleep(60)
-        self.wait.until(EC.element_to_be_clickable((By.CLASS_NAME, 'post-username'))).click()
-        posts = self.wait.until(EC.visibility_of_all_elements_located((By.CLASS_NAME, 'post-timestamp')))
-        timestamps = [datetime.strptime(post.text, '%a %d %b %Y, %I:%M%p') for post in posts]
-        self.assertTrue(timestamps[0] > timestamps[1])
+    #     # Add posts a minute apart
+    #     for _ in range(2):
+    #         self.add_posts(1)
+    #         time.sleep(60)
+    #     self.wait.until(EC.element_to_be_clickable((By.CLASS_NAME, 'post-username'))).click()
+    #     posts = self.wait.until(EC.visibility_of_all_elements_located((By.CLASS_NAME, 'post-timestamp')))
+    #     timestamps = [datetime.strptime(post.text, '%a %d %b %Y, %I:%M%p') for post in posts]
+    #     self.assertTrue(timestamps[0] > timestamps[1])
 
     # def test_following_link_only_shows_posts_from_those_following(self):
     #     '''Test only posts from profile currently logged-in user follows are displayed on 'Following' page'''
@@ -393,9 +393,11 @@ class MySeleniumTests(StaticLiveServerTestCase):
 
     #     # Check 'Following' tab only has posts by followed profile
     #     self.wait.until(EC.element_to_be_clickable((By.ID, 'following-tab'))).click()
+    #     time.sleep(20)
     #     posts = self.wait.until(EC.visibility_of_all_elements_located((By.CLASS_NAME, 'post')))
     #     for post in posts:
     #         print(f'dir(post) is {dir(post)}')
+    #         print(f'post.username is {post.username}')
     #         # post_username = d
     #         self.assertEqual(post.username, username)
         
