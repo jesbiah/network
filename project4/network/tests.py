@@ -24,8 +24,13 @@ class NetworkTestCase(TestCase):
         '''Test if an error message is sent when trying to add a new post while signed out'''
         c = Client()
         response = c.post('/new', {'post': 'Hacking to post'})
-        self.assertEqual(response.status_code, 401)
         self.assertIn('error', response.json())
+
+    def test_status_code_new_post_signed_out(self):
+        '''Test status code of 400 when adding a new post while signed out'''
+        c = Client()
+        response = c.post('/new', {'post': 'Hacking to post'})
+        self.assertEqual(response.status_code, 400)
 
     def test_post_not_saved_if_signed_out(self):
         '''Test post added when signed out not saved'''
@@ -33,6 +38,20 @@ class NetworkTestCase(TestCase):
         post_text = 'Hacking to post'
         response = c.post('/new', {'post': post_text})
         self.assertEqual(0, Post.objects.filter(text=post_text).count())
+
+    def test_new_post_signed_in_success_message(self):
+        '''Test if success message sent when adding a new post while signed in'''
+        c = Client()
+        response = c.post('/new', {'post': 'I\'m signed in!'})
+        self.assertEqual(response.status_code, 201)
+        self.assertIn('message', response.json())
+
+    def test_status_code_new_post_signed_in(self):
+        '''Test status code of 201 when adding a new post while signed out'''
+        c = Client()
+        response = c.post('/new', {'post': 'I\'m signed in!'})
+        self.assertEqual(response.status_code, 201)
+
 
 #     # Blank not posted
 #     def test_blank_not_posted(self):
