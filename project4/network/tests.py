@@ -42,6 +42,7 @@ class NetworkTestCase(TestCase):
     def test_new_post_signed_in_success_message(self):
         '''Test if success message sent when adding a new post while signed in'''
         c = Client()
+        self.sign_in(c)
         response = c.post('/new', {'post': 'I\'m signed in!'})
         self.assertEqual(response.status_code, 201)
         self.assertIn('message', response.json())
@@ -49,6 +50,7 @@ class NetworkTestCase(TestCase):
     def test_status_code_new_post_signed_in(self):
         '''Test status code of 201 when adding a new post while signed out'''
         c = Client()
+        self.sign_in(c)
         response = c.post('/new', {'post': 'I\'m signed in!'})
         self.assertEqual(response.status_code, 201)
 
