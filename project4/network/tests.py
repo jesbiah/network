@@ -27,6 +27,13 @@ class NetworkTestCase(TestCase):
         self.assertEqual(response.status_code, 401)
         self.assertIn('error', response.json())
 
+    def test_post_not_saved_if_signed_out(self):
+        '''Test post added when signed out not saved'''
+        c = Client()
+        post_text = 'Hacking to post'
+        response = c.post('/new', {'post': post_text})
+        self.assertEqual(0, Post.objects.filter(text=post_text).count())
+
 #     # Blank not posted
 #     def test_blank_not_posted(self):
 #         '''Test blank posts are not added'''
