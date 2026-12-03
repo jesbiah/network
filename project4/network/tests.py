@@ -54,6 +54,16 @@ class NetworkTestCase(TestCase):
         response = c.post('/new', {'post': 'I\'m signed in!'})
         self.assertEqual(response.status_code, 201)
 
+    def test_post_saved_if_signed_in(self):
+        '''Test post added when signed out not saved'''
+        c = Client()
+        self.sign_in(c)
+        post_text = 'I\'m signed in!'
+        response = c.post('/new', {'post': post_text})
+
+        # .exists() more efficient thwn .count() because it stops when one found if that's all you care about
+        # Use .assertEqual(1, qs.count()) instead when you want explicitness including in your test outputs when they fail
+        self.assertTrue(Post.objects.filter(text=post_text).exists())
 
 #     # Blank not posted
 #     def test_blank_not_posted(self):
