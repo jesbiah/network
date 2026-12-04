@@ -90,8 +90,13 @@ class NetworkTestCase(TestCase):
         response = c.post('/new', {'text': post_text})
         self.assertIn('error', response.json())
 
-    # def test_status_code_if_new_post_blank(self):
-    #     '''Test if '''
+    def test_status_code_if_new_post_blank(self):
+        '''Test if status code 400 if new post blank'''
+        c = Client()
+        self.sign_in(c)
+        post_text = ''
+        response = c.post('/new', {'text': post_text})
+        self.assertEqual(400, response.status_code)
 
     # def test_error_message_if_new_post_whitespace_only(self):
     #     ''''''
