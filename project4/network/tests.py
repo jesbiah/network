@@ -23,20 +23,20 @@ class NetworkTestCase(TestCase):
     def test_error_if_new_post_signed_out(self):
         '''Test if an error message is sent when trying to add a new post while signed out'''
         c = Client()
-        response = c.post('/new', {'post': 'Hacking to post'})
+        response = c.post('/new', {'text': 'Hacking to post'})
         self.assertIn('error', response.json())
 
     def test_status_code_new_post_signed_out(self):
         '''Test status code of 400 when adding a new post while signed out'''
         c = Client()
-        response = c.post('/new', {'post': 'Hacking to post'})
+        response = c.post('/new', {'text': 'Hacking to post'})
         self.assertEqual(response.status_code, 400)
 
     def test_post_not_saved_if_signed_out(self):
         '''Test post added when signed out not saved'''
         c = Client()
         post_text = 'Hacking to post'
-        response = c.post('/new', {'post': post_text})
+        response = c.post('/new', {'text': post_text})
         self.assertEqual(0, Post.objects.filter(text=post_text).count())
 
     def test_new_post_signed_in_success_message(self):
@@ -66,13 +66,22 @@ class NetworkTestCase(TestCase):
         # self.assertTrue(Post.objects.filter(text=post_text).exists())
         self.assertEqual(1, Post.objects.filter(text=post_text).count())
 
-    def test_if_post_not_saved_if_no_text(self):
-        '''Test if blank posts (including whitespace-only posts) not saved'''
+    def test_if_post_not_saved_if_blank(self):
+        '''Test if blank posts not saved'''
         c = Client()
         self.sign_in(c)
         post_text = ''
         response = c.post('/new', {'text': post_text})
-        self.assertFalse(Post.objects.filter(text='').exists())
+        self.assertFalse(Post.objects.filter(text=post_text).exists())
+
+    def test_if_post_not_saved_if_whitespace_only(self):
+        '''Test if whitespace-only postsnot saved'''
+        c = Client()
+        self.sign_in(c)
+        post_text = '  \n  \n\n'
+        response = c.post('/new', {'text': post_text})
+        self.assertFalse(Post.objects.filter(text=post_text).exists())
+
 
 #     # Blank not posted
 #     def test_blank_not_posted(self):

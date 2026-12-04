@@ -81,7 +81,7 @@ def new(request):
         return JsonResponse({'error': 'POST request required'}, status=400)
     
     # Check post for content
-    data = request.POST['text']
+    data = request.POST['text'].strip()
     if not data:
         return JsonResponse({'error': 'Post needs content'}, status=400)
 
