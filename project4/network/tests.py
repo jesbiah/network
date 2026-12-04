@@ -43,7 +43,7 @@ class NetworkTestCase(TestCase):
         '''Test if success message sent when adding a new post while signed in'''
         c = Client()
         self.sign_in(c)
-        response = c.post('/new', {'post': 'I\'m signed in!'})
+        response = c.post('/new', {'text': 'I\'m signed in!'})
         self.assertEqual(response.status_code, 201)
         self.assertIn('message', response.json())
 
@@ -51,7 +51,7 @@ class NetworkTestCase(TestCase):
         '''Test status code of 201 when adding a new post while signed out'''
         c = Client()
         self.sign_in(c)
-        response = c.post('/new', {'post': 'I\'m signed in!'})
+        response = c.post('/new', {'text': 'I\'m signed in!'})
         self.assertEqual(response.status_code, 201)
 
     def test_post_saved_if_signed_in(self):
@@ -59,11 +59,20 @@ class NetworkTestCase(TestCase):
         c = Client()
         self.sign_in(c)
         post_text = 'I\'m signed in!'
-        response = c.post('/new', {'post': post_text})
+        response = c.post('/new', {'text': post_text})
 
-        # .exists() more efficient thwn .count() because it stops when one found if that's all you care about
+        # .exists() more efficient than .count() because it stops when one found if that's all you care about
         # Use .assertEqual(1, qs.count()) instead when you want explicitness including in your test outputs when they fail
-        self.assertTrue(Post.objects.filter(text=post_text).exists())
+        # self.assertTrue(Post.objects.filter(text=post_text).exists())
+        self.assertEqual(1, Post.objects.filter(text=post_text).count())
+
+    def test_if_post_not_saved_if_no_text(self):
+        '''Test if blank posts (including whitespace-only posts) not saved'''
+        c = Client()
+        self.sign_in(c)
+        post_text = ''
+        response = c.post('/new', {'text': post_text})
+        self.assertFalse(Post.objects.filter(text='').exists())
 
 #     # Blank not posted
 #     def test_blank_not_posted(self):

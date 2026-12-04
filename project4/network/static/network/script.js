@@ -55,7 +55,9 @@ function addNewPost() {
     fetch('/new', {
         method: 'POST',
         headers: myHeaders,
-        body: postText
+        body: {
+            'text': postText
+        }
         })
         .then(response => response.json())
         .then(result => {
