@@ -75,12 +75,33 @@ class NetworkTestCase(TestCase):
         self.assertFalse(Post.objects.filter(text=post_text).exists())
 
     def test_if_post_not_saved_if_whitespace_only(self):
-        '''Test if whitespace-only postsnot saved'''
+        '''Test if whitespace-only post not saved'''
         c = Client()
         self.sign_in(c)
         post_text = '  \n  \n\n'
         response = c.post('/new', {'text': post_text})
         self.assertFalse(Post.objects.filter(text=post_text).exists())
+
+    def test_error_message_if_new_post_blank(self):
+        '''Test if error messsage sent when trying to add blank post'''
+        c = Client()
+        self.sign_in(c)
+        post_text = ''
+        response = c.post('/new', {'text': post_text})
+        self.assertIn('error', response.json())
+
+    # def test_status_code_if_new_post_blank(self):
+    #     '''Test if '''
+
+    # def test_error_message_if_new_post_whitespace_only(self):
+    #     ''''''
+
+    # def test_status_code_if_new_post_whitespace_only(self):
+    #     ''''''
+
+
+
+
 
 
 #     # Blank not posted
