@@ -98,8 +98,13 @@ class NetworkTestCase(TestCase):
         response = c.post('/new', {'text': post_text})
         self.assertEqual(400, response.status_code)
 
-    # def test_error_message_if_new_post_whitespace_only(self):
-    #     ''''''
+    def test_error_message_if_new_post_whitespace_only(self):
+        '''Test if error messsage sent when trying to add whitespace-only post'''
+        c = Client()
+        self.sign_in(c)
+        post_text = '  \n  \n\n'
+        response = c.post('/new', {'text': post_text})
+        self.assertIn('error', response.json())
 
     # def test_status_code_if_new_post_whitespace_only(self):
     #     ''''''
