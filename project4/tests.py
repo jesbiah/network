@@ -102,6 +102,16 @@ class MySeleniumTests(StaticLiveServerTestCase):
         logout = self.wait.until(EC.element_to_be_clickable((By.ID, 'logout')))
         logout.click()
 
+    def test_clicking_button_success_message(self):
+        '''Test clicking the button to add a new post renders a success message'''
+        self.sign_in()
+        self.add_posts(1)
+        message = self.wait.until(EC.visibility_of_element_located((By.ID, 'message')))
+
+        # Check the message div's class to know whether it's a success message
+        class_list = message.get_attribute('class').split()
+        self.assertIn('theme-success', class_list)
+
     # def test_no_new_post_form_when_signed_out(self):
     #     '''Make sure new post form is not rendered when not signed in'''
     #     self.selenium.get(f'{self.live_server_url}/')
